@@ -1,0 +1,7 @@
+Scalar checks passed. Polynomial spot checks: 280
+K 2.5 N 24 sufficient log2(c) >= 500086
+K 2.25 N 36 sufficient log2(c) >= 3061323
+K 2.1 N 72 sufficient log2(c) >= 49999580
+K 2.05 N 132 sufficient log2(c) >= 476880736
+K 2.01 N 636 sufficient log2(c) >= 96738885800
+K 2.001 N 6384 sufficient log2(c) >= 174651670639040

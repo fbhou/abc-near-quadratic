@@ -1,0 +1,5 @@
+N 30 L 30 aligned embedding/shift pairs 800 polynomial congruences 2364 contact and bonus enclosures passed.
+N 30 L 48 aligned embedding/shift pairs 1112 polynomial congruences 5504 contact and bonus enclosures passed.
+N 42 L 48 aligned embedding/shift pairs 2172 polynomial congruences 7548 contact and bonus enclosures passed.
+N 60 L 48 aligned embedding/shift pairs 3920 polynomial congruences 10462 contact and bonus enclosures passed.
+N 90 L 48 aligned embedding/shift pairs 8280 polynomial congruences 15106 contact and bonus enclosures passed.

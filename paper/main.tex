@@ -1,0 +1,903 @@
+% Hexagon submission source. Compile with pdfLaTeX (run three times).
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem}
+\usepackage[a4paper,textwidth=6.3in,textheight=9.0in,centering]{geometry}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black,pdftitle={Explicit Near-Quadratic abc Inequalities from Cyclotomic Covers},pdfauthor={Quanxi Ju}]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\SR}{\mathcal S}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\dm}{\,\mathrm d\mu}
+\newcommand{\one}{\mathbf 1}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Gal}{Gal}
+\newcommand{\prg}[1]{\texttt{#1}}
+
+\setlist{leftmargin=1.8em,itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+
+\title[Explicit Near-Quadratic $abc$ Inequalities]{Explicit Near-Quadratic $abc$ Inequalities from Cyclotomic Covers}
+\author{Quanxi Ju}
+\email{kiku.senji.02@gmail.com}
+\thanks{The mathematical derivations, verification scripts, and computations were carried out with AI assistance (GPT-6.3 Astra), and the English manuscript was prepared and edited with Antigravity; the author has not personally checked the proofs or computations. The verification scripts and run logs are archived at \mbox{\url{https://github.com/fbhou/abc-near-quadratic}}.}
+\date{December 21, 2026}
+\subjclass[2020]{Primary 11D75; Secondary 11J25, 11G50, 11R18, 11Y50}
+\keywords{$abc$ conjecture, radical, spectral height inequalities, cyclotomic fields, Pad\'e approximation, Diophantine approximation}
+
+\begin{document}
+{\footnotesize\fontencoding{OT1}\selectfont}% Initialize font expansion before math roman use.
+
+\begin{abstract}
+Let $a,b,c$ be coprime positive integers with $a+b=c$, and write $R=\operatorname{rad}(abc)$.
+Using the absolute spectral height inequalities on the projective line, we prove that for every
+positive multiple $N$ of $12$,
+$(1/2-8/(5N))\log c\le (1-1/N)\log R+3(N^2-4)\log^2 N$.
+For every $0<\varepsilon\le 1$ this yields
+$c\le \exp\bigl(O(\varepsilon^{-2}\log^2(2/\varepsilon))\bigr)R^{2+\varepsilon}$
+with an explicit constant, and choosing $N$ as a function of $R$ gives
+$\log c\le 2\log R+O\bigl((\log R)^{2/3}(\log\log R)^{2/3}\bigr)$ as $R\to\infty$.
+The proof tests all real embeddings of the maximal real cyclotomic field
+$\mathbb{Q}(\zeta_N+\zeta_N^{-1})$ on a common cyclic cover of degree $N$, using
+Lagrange-interpolated diagonal Pad\'e polynomials whose infinite single-layer surplus cancels the
+flag charge identically via the Euler cosine product and $\Phi_N(1)=1$, while a single order-two
+band supplies a strict surplus. A refined three-layer computation using two placements, primitive
+Pad\'e scaling, and cross-embedding Frobenius congruences substantially lowers the height thresholds
+for pure bounds $c<R^K$ across $K\in[2.01,2.6]$, independently of any exhaustive search of small
+triples. Verification scripts and run logs are available at
+\url{https://github.com/fbhou/abc-near-quadratic}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For a positive integer $n$ let $\rad(n)=\prod_{p\mid n}p$ denote its radical. The $abc$ conjecture
+of Masser and Oesterl\'e \cite{Ma,Oe} predicts that for every $\varepsilon>0$ there exists
+$K_\varepsilon$ such that $c\le K_\varepsilon\rad(abc)^{1+\varepsilon}$ for all coprime positive
+integers with $a+b=c$. Classical estimates \cite{ST,SY1,SY2} give upper bounds for $c$ that are
+exponential in a power of the radical. The recent effective $abc$ theorem of \cite{A} gives a power
+bound with a tower-exponential constant, while \cite{J} obtains the constant-free cubic inequality
+$c<\rad(abc)^3$ for all $abc$-triples (with the large-height analytic bound valid for
+$c\ge 2^{1064}$).
+
+In this paper we extend the cyclic-cover spectral method of \cite{J} from degree $12$ over
+$\Q(\sqrt3)$ to general cyclic covers of degree $N$ over the maximal real cyclotomic subfield
+$F=\Q(\zeta_N+\zeta_N^{-1})$. Testing all real embeddings of $F$ simultaneously triggers an exact
+cyclotomic cancellation between the infinite single-layer Pad\'e surplus and the flag charge,
+driving the exponent down to $2+\varepsilon$ with a completely explicit, polynomial-in-$\varepsilon^{-1}$
+logarithmic additive term.
+
+Throughout, $a,b,c$ are coprime positive integers with $a+b=c$; after swapping the summands we
+assume $a\le b$. We write $R=\rad(abc)$ and $H=\log c$, where $\log$ denotes the natural logarithm.
+Our main inputs are the independent-order spectral comparison
+\cite[Theorem~10.2, Lemma~10.3, and~(10.7)]{H} and the local framework of \cite[\S\S2--5]{J}, whose
+extensions to general cyclic degree we specify below.
+
+\begin{theorem}\label{thm:main}
+For every positive multiple $N$ of $12$ one has
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle
+ \left(\frac12-\frac{8}{5N}\right)\log c
+ \ \le\ \left(1-\frac1N\right)\log R+3(N^2-4)\log^2 N .}
+\end{equation}
+In particular, the coefficient of $\log R$ after division is $2+22/(5N-16)$.
+\end{theorem}
+
+\begin{corollary}\label{cor:eps}
+If $0<\varepsilon\le1$, let
+$N=12\left\lceil (16+22/\varepsilon)/60\right\rceil$. Then
+\[
+ c\le \exp\!\left(\frac{30N(N^2-4)}{5N-16}\log^2 N\right) R^{2+\varepsilon}.
+\]
+If $K>2+22/(5N-16)$, the pure inequality $c<R^K$ holds whenever
+\begin{equation}\label{eq:cutoff}
+ \log_2 c>
+ \frac{3(N^2-4)\log^2N}
+ {\bigl(\frac12-\frac{8}{5N}-(1-\frac1N)/K\bigr)\log2}.
+\end{equation}
+\end{corollary}
+
+The large additive term in \eqref{eq:main} comes from explicit uniform upper bounds on the spectral
+costs. Keeping it visible separates height-dependent exponents from a uniform constant-free
+exponent. In particular, choosing $N$ as a function of $R$ of order
+$(\log R/(\log\log R)^2)^{1/3}$ yields
+\[
+ \log c\le2\log R+
+ O\!\left((\log R)^{2/3}(\log\log R)^{2/3}\right)
+ \qquad (R\longrightarrow\infty).
+\]
+
+\needspace{5\baselineskip}
+\begin{remark}\label{rem:scope}
+We record the scope of the analytic and computational parts of the proof.
+\begin{enumerate}
+\item Theorem~\ref{thm:main} and Corollary~\ref{cor:eps} are proved analytically in
+Sections~\ref{sec:marks}--\ref{sec:cost} without exhaustive searches of small triples. The script
+\prg{check.py} verifies the scalar inequalities in Section~\ref{sec:cost}, checks the Pad\'e
+identity of Lemma~\ref{lem:poly} on $280$ sample parameter triples, and computes the conservative
+thresholds of Table~\ref{tab:uniform} using rational logarithm enclosures.
+\item Section~\ref{sec:short} gives a sharper finite-band refinement (Theorem~\ref{thm:short},
+Table~\ref{tab:short}) using three layers, two placements, primitive Pad\'e scaling, and
+cross-embedding Frobenius congruences. The script \prg{finite.py} certifies the $11$ parameter rows
+in exact rational and directed-rounding integer arithmetic, and \prg{audit.py} independently checks
+five smaller profiles together with $40{,}984$ Laurent congruences.
+\item Because the additive term in \eqref{eq:main} grows with $N$, neither Theorem~\ref{thm:main}
+nor Theorem~\ref{thm:short} implies the uniform pure bound $c<R^2$ for all triples. No part of the
+argument has been formalized in a proof assistant.
+\end{enumerate}
+\end{remark}
+
+\subsection{Choice of field and metric}\label{sec:field}
+Let $\zeta=\exp(2\pi i/N)$, $F=\Q(\zeta+\zeta^{-1})$, and
+\[
+ J_N=\{1\le j<N/2:\gcd(j,N)=1\},\qquad
+ g=|J_N|=[F:\Q]\le N/6.
+\]
+The degree bound follows from $6\mid N$. We work in a finite Galois extension $E/\Q$ containing
+$\zeta$ and all points appearing in the argument. For each local calculation one may pass to the
+unramified extension containing the entries of the split matrix. At a finite place $v$ over $p$ we
+normalize the valuation by $v(p)=1$ and write $n_v=[E_v:\Q_p]/[E:\Q]$. A weight $w_v$ is given in
+units of $\log p$. For $j\in J_N$ put
+\[
+ Q_j=\begin{pmatrix}1&\zeta^j\\1&\zeta^{-j}\end{pmatrix},\qquad
+ L_j(V)=(V,1)Q_j.
+\]
+The determinants of $Q_j$ are units. Indeed, $N/2$ has at least two distinct prime factors, hence
+$\Phi_{N/2}(1)=1$ for the cyclotomic polynomial. This elementary identity follows by evaluating
+$(X^m-1)/(X-1)=\prod_{d\mid m,\,d>1}\Phi_d(X)$ at $X=1$ and inducting, since $\Phi_{p^k}(1)=p$.
+Thus $1-\zeta^{2j}$ is a unit. The extension $F(\zeta)/F$ is unramified at finite places, as the
+minimal polynomial of $\zeta$ over $F$ has unit discriminant.
+
+At an embedding $\iota:E\hookrightarrow\C$ we take the determinant-one norm
+\begin{equation}\label{eq:metric}
+ x\longmapsto |\det(\iota Q_1)|^{1/2}
+             \big\|x(\iota Q_1)^{-1}\big\|_2.
+\end{equation}
+This metric is compatible with complex conjugation, and the determinants in \eqref{eq:metric} have
+mean logarithm zero by the product formula. For every $N$th root of unity $\omega$ each line
+$[L_1(\omega)]$ is fixed by conjugation, hence defined over $F$, and all such lines have height
+$\frac12\log2$.
+
+\section{Marks and frequencies}\label{sec:marks}
+Use the placement
+\[
+ U^N=-a/b,\qquad U^N-1=-c/b.
+\]
+It measures $c$ itself, and $|U|\le1$ at every infinite place since $a\le b$.
+For $j\in J_N$ and $i\ge0$, set $e_i=2i+1$ and
+\begin{align*}
+ A_{j,i,k}&=\binom{i}{k}
+ \prod_{r=i-k+1}^{i}(Nr-j)\prod_{r=k+1}^{i}(Nr+j),\\
+ P_{j,i}(T)&=\sum_{k=0}^i A_{j,i,k}T^k,\qquad
+ Q^*_{j,i}(T)=T^iP_{j,i}(1/T),
+\end{align*}
+where empty products are taken to be $1$. We use the row
+\[
+ \lambda_{j,i}=(U^jP_{j,i}(U^N),Q^*_{j,i}(U^N))Q_j .
+\]
+In particular $\lambda_{j,0}=L_j(U^j)$.
+
+\begin{lemma}\label{lem:poly}
+The polynomial $Z^jP_{j,i}(Z^N)-Q^*_{j,i}(Z^N)$ has vanishing order exactly
+$2i+1$ at $Z=1$. The two coefficient polynomials $P_{j,i}(T)$ and $Q^*_{j,i}(T)$ are relatively
+prime. Moreover $\sum_{k=0}^i A_{j,i,k}\le (2N(i+1))^i$.
+\end{lemma}
+\begin{proof}
+Take the $2i+2$ distinct nodes $\mathcal D=\{Nk,Nk+j:0\le k\le i\}$.
+Write $b_\lambda=\prod_{\mu\in\mathcal D,\,\mu\ne\lambda}(\lambda-\mu)^{-1}$.
+Lagrange interpolation gives $\sum_{\lambda\in\mathcal D} b_\lambda f(\lambda)=0$ for
+$\deg f\le 2i$, and gives $1$ for any monic polynomial of degree $2i+1$. Reflection about
+$(Ni+j)/2$ negates $b_\lambda$. The successive ratios along the nodes $Nk+j$ are
+\[
+ \frac{b_{N(k+1)+j}}{b_{Nk+j}}
+ =\frac{(i-k)(N(i-k)-j)}{(k+1)(N(k+1)+j)}
+ =\frac{A_{j,i,k+1}}{A_{j,i,k}}.
+\]
+Applying interpolation to the falling factorials proves the order assertion. A common factor cannot
+vanish at $1$ by positivity of the coefficients. After cancellation, a nonzero polynomial supported
+on at most $2i$ of the nodes would still vanish to order $2i+1$ at $Z=1$; the invertibility of the
+falling-factorial evaluation matrix at distinct nodes rules this out. Finally, each product of $i$
+factors is at most $(N(i+1))^i$, and summing $\binom{i}{k}$ gives the coefficient-sum bound.
+\end{proof}
+
+\subsection{The order profile}
+Let $L=N^3/12$, $Z_*=N(L+1)$, and $\dm=\dd z/z^2$. At the real embedding $\sigma_j$ of $F$ defined
+by $\zeta\mapsto\zeta^j$ on an extension, use the intervals
+\[
+ I_{j,i}=[Ni+j,N(i+1)-j),\qquad 0\le i\le L,
+\]
+each with mark $[\lambda_{j,i}]$ and order $1$. Inside $I_{1,0}$ raise the order to $2$ on
+\[
+ B=[N/2-1,N/2+1),\qquad T=\mu(B)=\frac{8}{N^2-4}.
+\]
+Set all other orders to zero. Write $n_j$ for the resulting profile, and define the
+\emph{unnormalized} quantities
+\begin{align*}
+ M&=\sum_{j\in J_N}\int n_j\dm,\qquad
+ d=\sum_{j\in J_N}\sum_{i=0}^L(i+j/N)\int_{I_{j,i}}n_j\dm,\\
+ A&=\sum_{j\in J_N}\sum_{i=0}^L\int_{I_{j,i}}
+ n_j(z)\min(z/N,e_i-z/N)\dm-\frac{g\log2}{N}.
+\end{align*}
+Thus $M\le\sum_{j\in J_N}1/j+T\le1+\frac12\log(N/2)+T\le\log N$, using the odd integers below $N/2$
+to bound the harmonic sum.
+
+\subsection{Height terms}
+At an automorphism $\tau$ of $E$ above $\sigma_j$ choose the pulled-back mark
+$\tau^{-1}[\lambda_{j,i}]$ in the comparison. After pullback, $Q_j$ becomes $Q_1$ or $Q_1$ with
+exchanged rows. Hence \eqref{eq:metric} and Lemma~\ref{lem:poly} give an archimedean upper bound
+$\frac12\log2+i\log(2Z_*)$, after averaging over embeddings. At finite places where $v(U)<0$ we
+multiply the row by $U^{-(Ni+j)}$ to work in integral coordinates. These scalings account for
+$(i+j/N)\log b$ in the height, bounded by $(i+j/N)H$. For $i>0$ the order is $1$, so the
+contribution of a common factor of the integral row can be moved from the right side of the
+comparison to the first pivot, exactly as in \cite[\S5]{J}. At $i=0$ the integral row is primitive.
+Thus the total height contribution with integral pivots is at most
+\begin{equation}\label{eq:height}
+ dH+C_\infty,\qquad
+ C_\infty\le\tfrac12M\log2+\frac gN\log(2Z_*)\log(L+1).
+\end{equation}
+Here we used $\mu(I_{j,i})\le 1/(Ni(i+1))$ for $i\ge1$ and $\sum_{i=1}^L1/(i+1)\le\log(L+1)$.
+
+\section{An exact cancellation and its finite error}\label{sec:sum}
+The point of including every real embedding of $F$ is the following identity.
+
+\begin{lemma}\label{lem:sum}
+With the profiles of Section~\ref{sec:marks},
+\[
+ \left(\frac12-\frac{8}{5N}\right)T\le A-d\le T/2,\qquad
+ 0<A\le\log N .
+\]
+\end{lemma}
+
+\begin{proof}
+First consider only the single layers. With $\alpha=j/N$, the surplus on $I_{j,i}$ before charging
+the flags is
+\begin{align*}
+ &\int_{I_{j,i}}\left(\min(z/N,2i+1-z/N)-i-\alpha\right)\dm\\
+ &\hspace{22mm}=\frac1N\log
+       \frac{(i+1/2)^2}{(i+\alpha)(i+1-\alpha)}.
+\end{align*}
+This follows by splitting the integral at $N(i+1/2)$. The product of the displayed ratios over all
+$i\ge0$ is $1/\sin(\pi\alpha)$ by the Euler product for $\cos(\pi(1/2-\alpha))$. Moreover,
+\[
+ \prod_{j\in J_N}2\sin(\pi j/N)=\sqrt{\Phi_N(1)}=1,
+\]
+since $N$ has at least two distinct prime factors. Consequently the infinite sum of single-layer
+surpluses equals $g\log2/N$ identically, cancelling the flag charge in $A$. We only use a finite
+test in the spectral comparison; its missing tail is nonnegative and at most
+\[
+ \frac gN\sum_{i>L}\frac1{4i(i+1)}
+ \le\frac1{24(L+1)}\le\frac1{2N^3}\le\frac{T}{16N},
+\]
+using $\log(1+x)\le x$ and $(i+\alpha)(i+1-\alpha)\ge i(i+1)$.
+
+Let $\overline v$ be the mean of $|z-N/2|$ on $B$ with respect to the probability measure $\dm/T$.
+With $b_*=N/2$ the density on $[0,1]$ before normalization is $(b_*-v)^{-2}+(b_*+v)^{-2}$. This is
+increasing in $v$, so its normalized mean is at least $1/2$. For an upper bound, replacing the
+density in the numerator by its largest value on $[0,1]$ gives
+\begin{equation}\label{eq:mean}
+ \frac12\le\overline v\le
+ \frac{b_*^2+1}{2(b_*^2-1)}\le\frac{37}{70}.
+\end{equation}
+The extra layer on $B$ contributes $T(1/2-(1+\overline v)/N)$ to $A-d$. Since
+$1+37/70+1/16<8/5$, this proves both bounds on $A-d$.
+
+Finally, the single-layer part of $d$ on $I_{j,i}$ is $(1-2\alpha)/(N(i+1-\alpha))$. Its $i=0$ term
+is at most $1/N$, and the sum for $1\le i\le L$ is at most $\log(2L+1)/N$ by the integral test.
+Thus $A\le (1+\log(2L+1))/6+T/N+T/2\le\log N$.
+\end{proof}
+
+\section{Weights and local lower bounds}\label{sec:local}
+Write $\ell_p=v_p(N)$ and $m_p=v_p(c)$, and set
+\[
+ t_p=\begin{cases}
+ m_p & p\nmid N,\\
+ m_p-\ell_p & p\mid N,\quad m_p\ge\ell_p+2,\\
+ 0&\text{otherwise},
+ \end{cases}
+ \qquad w_v=2t_p/N\quad(v\mid p).
+\]
+We have $\sum_p t_p\log p\ge H-2\log N$. Whenever $w_v>0$ there is an $N$th root of unity $\omega$
+with $v(U-\omega)=t_p$ and $U/\omega\in\Q_p$. For $p\nmid N$ this follows from Hensel lifting at
+$1$. For $p\mid N$ we apply the $p$-adic logarithm to $-a/b\equiv1\pmod{p^{m_p}}$, divide by $N$,
+and exponentiate; the valuation after division is at least $2$. Take the flag $[L_1(\omega)]$ at
+$v$; its image under $\sigma_j$ is $[L_j(\omega^j)]$.
+
+\subsection{Mass on one line}
+The wedge product of $[L_1(U)]$ with a fixed flag is nonzero, since $U^N\ne1$. As in
+\cite[Lemma~5.2]{J}, the sum of contact depths for that flag, weighted by $n_v\log p$, is at most
+$H/N+\log2$. The total flag mass is at least $2(H-2\log N)/N$. Any one line receives at most
+$2(H/N+\log2)/N$ from the flags and at most $M/g$ from the marks. Thus stability holds as soon as
+\begin{equation}\label{eq:stability}
+ (1-2/N)H>2\log N+2\log2+NM/(2g).
+\end{equation}
+It suffices that $H\ge2N\log N$, since $N\ge12$, $g\ge2$, and $M\le\log N$. If $H<2N\log N$, then
+inequality \eqref{eq:main} is immediate from its additive term. We may therefore assume stability.
+
+\subsection{The single layers}
+Processing a slot after other slots only restricts the kernel used in its pivot computation; we
+discard every such improvement in this section. The integral determinant of $\lambda_{j,i}$ against
+the flag at positive weight has valuation at least $e_it_p$, by Lemma~\ref{lem:poly} applied to
+$Z=U/\omega$ and the identity $\omega^N=1$. In a flag basis the first coordinate is integral, so
+the first-layer pivot is at least
+\[
+ \min(zw_v/2,e_it_p-zw_v/2)
+ = t_p\min(z/N,e_i-z/N).
+\]
+At zero weight integrality alone gives $0$ as a lower bound. After multiplying the
+coefficient-field inequality by $g$, the flag charge at $v$ becomes $g w_v(\log2)/2$ in units of
+$\log p$, which accounts for the subtraction in $A$.
+
+\subsection{Only the main mark needs a second layer}
+We recall the two-layer bound with the relevant valuation conventions. At the high slot let $\eta$
+generate the evaluation kernel in the local component of $W(\OO_{\C_p^\flat})\otimes\OO_F$. If the
+affine flag coordinate $y$ has valuation $t$ and its lift has coefficients of orders $0$ and $1$ in
+$T_t\SR$ and $T_{t-1}\SR$, then the total of the first two pivots at $x=zw_v$ is at least
+\[
+ I_2\ge\min(x,2t-x,t-1).
+\]
+Here $T_s$ denotes a bracket of valuation $s$ and $\SR$ denotes the local ring. For $x\le t$ this
+follows by eliminating the first entry in the layer-$0$ row $(T_{x/2},T_{-x/2}\widetilde y)$ as in
+\cite[Lemma~4.1]{J}. For $x\ge t$ we swap the columns and use the reciprocal coordinate, whose
+linear bound is $-t-1$, adding $t$ per layer. At zero weight with integral coordinates and
+first-derivative bound $d_1$, the total is at least $\min(0,d_1)$.
+
+For positive weight the main affine coordinate at $j=1$ has the form $p^{t_p}$ times a unit in an
+unramified extension of the local coefficient field, because $U/\omega\in\Q_p$ and $F(\zeta)/F$ is
+unramified at finite places. The flag basis can be chosen integrally with determinant a unit, and
+the unit has an integral lift on the local component by unramified base change. Expanding
+$p=\langle p\rangle+\xi$ with $\xi\in\eta\SR$ gives the linear bound $t_p-1$. The constant term may
+be chosen equal to the bracket of the value by absorbing the difference into the linear term, since
+division by $\eta$ on a vanishing element preserves $T_{t_p}\SR$.
+
+For $z\in B$ put $v_0=|z-N/2|$ and $t=t_p\ge1$. The loss relative to two copies of the first-layer
+lower bound is at most
+\[
+ (1-2t v_0/N)_+\le 1-2v_0/N .
+\]
+Its integral over $B$ is at most $(1-1/N)T$ by the lower bound in \eqref{eq:mean}.
+
+At zero weight use the chart $V=U$ or $1/U$ with $v(V)=k/N\ge0$. The chart change at $j=1$ is
+integral and invertible over an unramified extension, so it preserves the zero-weight calculation.
+Write $V^N=p^k v_1$ with $v_1\in\Z_p^\times$. The coefficient of $\eta$ in
+$\widetilde{V^N}/\langle V^N\rangle$ lies in $T_{-1}\SR$ for $k>0$ and in $\SR$ for $k=0$; indeed,
+expand $(1+\xi/\langle p\rangle)^k$ and use the integral lift of $v_1$ relative to its bracket.
+Extracting the $N$th root to first order lowers the linear bound by $\ell_p$. Therefore we may take
+\[
+ d_1=k/N-1-\ell_p \quad(k>0),\qquad d_1=-\ell_p\quad(k=0).
+\]
+This uses only the linear coefficient. If $k>0$ then $p\mid ab$. If $k=0$ the cost at zero weight
+is at most $\ell_p T$, even when $p\nmid abc$. Combining the cases, the total loss from the second
+layer at $v\mid p$ in units of $\log p$ is at most $T\bigl((1-1/N)\one_{p\mid abc}+\ell_p\bigr)$.
+
+\subsection{The inequality before bounding the costs}
+The independent-order theorem in \cite{H} applies with order $n_j$ above $\sigma_j$. Every complex
+conjugation fixes $F$, so the envelope can be taken to be the order itself, reflection stays within
+the same embedding, and the clipping correction vanishes. We take the mark fixed on each indicated
+interval, using a common class on subdivisions of that interval. By the coefficient-field formula
+\cite[(10.7)]{H}, after multiplying by $g$ the preceding lower bounds give
+\begin{equation}\label{eq:before}
+ A(H-2\log N)-T\bigl((1-1/N)\log R+\log N\bigr)
+ \le dH+C_\infty+\mathcal C ,
+\end{equation}
+where $\mathcal C$ is the sum of the direct, reflected, scalar contact, and different terms in the
+same normalization. We now bound each of them uniformly in $N$.
+
+\section{A uniform cost estimate}\label{sec:cost}
+Set $D_F=g^{-1}\log|\operatorname{disc}F|$. The inequality $D_F\le\log N$ follows from the tower
+formula for discriminants, since the discriminant of $\Z[\zeta]$ divides $N^{\varphi(N)}$ in
+absolute value (as seen by taking the norm of
+$\Phi_N'(\zeta)\prod_{d\mid N,\,d<N}\Phi_d(\zeta)=N\zeta^{N-1}$).
+
+\subsection{The archimedean energy}
+In reciprocal frequency $x=1/z$, all intervals lie in $[1/Z_*,1]$. Within one embedding consider
+the intervals of constant mark and order. An interval $I=[l,r]$ has length $s=r-l\ge Z_*^{-2}$,
+since all frequency endpoints are positive integers at most $Z_*$. Let $b_I\in\{1,2\}$ be its
+order. With $f(x)=x\log x$, the diagonal contribution to the direct term is
+\[
+ \frac{b_I^2}{2}\bigl(f(r)-f(l)-f(s)-(\gamma+\log(2\pi))s\bigr)
+ \le b_I s(1-\log s).
+\]
+For distinct intervals we bound the absolute value of the interaction by $b_I b_{I'}/2$ times the
+double integral of $1/|x-y|$, counting each unordered pair once (the sign depends only on the mark
+class, by the energy formula in \cite{H}). For a fixed interval $I$,
+\[
+ \int_I\int_{[0,1]\setminus I}\frac{\dd y\dd x}{|x-y|}
+ \le\int_l^r\bigl(-\log(x-l)-\log(r-x)\bigr)\dd x
+ =2s(1-\log s).
+\]
+Since $b_{I'}\le2$, summing and halving for unordered pairs bounds the off-diagonal direct term by
+another $\sum b_I s(1-\log s)$. The reflected term uses the kernel $1/(4(x+y))$ on ordered pairs
+and is at most $M\log(1+Z_*)/2$, since the inner order is at most $2$. After the overall factor
+$1/2$ in the comparison, the archimedean energy is at most
+\begin{equation}\label{eq:archcost}
+ M\left(1+2\log Z_*+\tfrac14\log(1+Z_*)\right).
+\end{equation}
+
+\subsection{Finite contacts and the different}
+Fix a place over $p$, and let $e$ denote the ramification index of $F$ there. At two distinct
+frequencies $z,qz$ with $q=p^k$, $k\ge1$, each lower embedding has at most $e$ higher embeddings on
+its component, by the component description of \cite[\S10]{H}: a place and a residue embedding at
+the higher slot are specified by the place and Frobenius shift at the lower slot. Each lift of
+these data has contact $1/e$, integrated at the higher frequency in units of $\log p$. Thus the
+total pair sum at this shift is at most $2M/q$ in those units, since $n_j\le2$ and
+$\dm(qz)=\dm(z)/q$. Only $q\le Z_*$ is needed. Counting prime powers in $Z_*!$ gives
+\[
+ \sum_{p^k\le Z_*}\frac{\log p}{p^k}
+ \le\frac{2}{Z_*}\log(Z_*!)\le2\log Z_*.
+\]
+With the factor $1/2$, the unequal-frequency cost is at most $2M\log Z_*$.
+
+At equal frequencies, for each embedding the sum of its contacts with the other embeddings on the
+same component is the valuation of the local different. Indeed, the contacts are the valuations of
+differences of conjugate uniformizers over the unramified part; their product, up to sign, is the
+derivative of the uniformizer's Eisenstein polynomial at the chosen root, and the local integers
+are generated by that root over the unramified integers. Summing over places gives $D_F$ for each
+fixed embedding. Bounding the other order by $2$ and counting unordered pairs once gives at most
+$M D_F$ before the comparison's factor $1/2$. The separate different term is
+$D_F\sum_{j\in J_N}\int n_j^2\dm/4\le M D_F/2$. Combining these bounds with \eqref{eq:archcost}
+yields
+\begin{equation}\label{eq:cost}
+ \mathcal C\le
+ M\left(1+4\log Z_*+\tfrac14\log(1+Z_*)+\log N\right).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $s=\log N$. We have $s\ge\log12$, $M\le s$, $A\le s$, $T\le2/35$, $\log Z_*\le4s$, and
+$\log(L+1)\le3s$. Inequalities \eqref{eq:height} and \eqref{eq:cost} imply
+\begin{align*}
+ C_\infty&\le\tfrac12s\log2+\tfrac16(4s+\log2)3s
+          \le 2.3s^2,\\
+ \mathcal C&\le s(1+18s+\tfrac14\log2)\le18.5s^2,\\
+ (2A+T)s&\le2.1s^2.
+\end{align*}
+Their sum is at most $24s^2$. Inserting this into \eqref{eq:before} and using Lemma~\ref{lem:sum}
+gives
+\[
+ T\left(\frac12-\frac{8}{5N}\right)H
+ \le T(1-1/N)\log R+24s^2 .
+\]
+Dividing by $T=8/(N^2-4)$ yields \eqref{eq:main}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:eps}]
+The choice of $N$ ensures $5N-16\ge22/\varepsilon$. For the second assertion, substituting the
+contrary assumption $\log R\le H/K$ into \eqref{eq:main} contradicts \eqref{eq:cutoff}.
+\end{proof}
+
+\subsection*{Numerical examples}
+For each row of Table~\ref{tab:uniform}, the conclusion $c<R^K$ holds whenever $\log_2 c$ is at
+least the listed integer. These are sufficient cutoffs obtained from \eqref{eq:cutoff} alone and
+are deliberately conservative for small $N$. The script \prg{check.py} rounds the right side of
+\eqref{eq:cutoff} upward using a rational enclosure of the logarithm, verifies the scalar
+inequalities above, and samples the polynomial identity of Lemma~\ref{lem:poly} at $280$ choices of
+parameters (the proof of Lemma~\ref{lem:poly} applies to every index independently of these
+samples).
+
+\begin{table}[ht]
+\centering
+\caption{Sufficient height thresholds for $c<R^K$ from Corollary~\ref{cor:eps} alone.}
+\label{tab:uniform}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$K$ & $N$ & Sufficient lower bound on $\log_2 c$\\
+\midrule
+2.5   & 24    & 500\,086\\
+2.25  & 36    & 3\,061\,323\\
+2.1   & 72    & 49\,999\,580\\
+2.05  & 132   & 476\,880\,736\\
+2.01  & 636   & 96\,738\,885\,800\\
+2.001 & 6\,384 & 174\,651\,670\,639\,040\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Shorter cutoffs from a finite choice of bands}\label{sec:short}
+
+When $N$ and the truncation index $L$ are fixed for a target exponent $K$, one can tighten the
+fixed terms substantially. In this section we give a second calculation with sharper constants,
+adding one more layer on the main mark, averaging two placements, dividing out a primitive
+factorial factor from the Pad\'e coefficients, and incorporating a family of cross-embedding
+Frobenius congruences. This section is independent of Table~\ref{tab:uniform} and retains the
+field, metric, and polynomial arguments of Sections~\ref{sec:intro}--\ref{sec:marks}.
+
+\begin{theorem}\label{thm:short}
+For each row of Table~\ref{tab:short}, the pure inequality $c<R^K$ holds whenever $\log_2 c$ is at
+least the entry in the last column.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Refined height thresholds for $c<R^K$ from the three-layer finite-band profiles of Section~\ref{sec:short}.}
+\label{tab:short}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$K$ & $N$ & $L$ & $w$ & $v$ & Sufficient $\log_2 c$\\
+\midrule
+2.6  & 30  & 30         & 2.8 & 2.3 & 3\,303\\
+2.5  & 30  & 48         & 2.4 & 2.0 & 4\,900\\
+2.4  & 30  & 80         & 1.9 & 1.5 & 8\,369\\
+2.3  & 30  & 200        & 1.4 & 1.0 & 18\,061\\
+2.25 & 30  & 300        & 1.1 & 0.7 & 31\,826\\
+2.2  & 42  & 750        & 1.4 & 0.9 & 67\,830\\
+2.15 & 60  & 1\,500     & 1.6 & 1.1 & 163\,903\\
+2.1  & 90  & 5\,000     & 1.6 & 1.1 & 608\,396\\
+2.05 & 210 & 40\,000    & 2.0 & 1.6 & 9\,703\,739\\
+2.02 & 420 & 640\,000   & 1.6 & 1.1 & 198\,980\,713\\
+2.01 & 840 & 5\,000\,000 & 1.6 & 1.1 & 2\,015\,921\,232\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Take $6\mid N$, $N\ge12$, such that $N/2$ is divisible by at least two distinct primes, and choose
+an integer $L\ge1$. These conditions preserve the unit-determinant argument and the cyclotomic
+product identity. Put $b_*=N/2$, $Z_*=N(L+1)$, and
+\[
+ B_y=[b_*-y,b_*+y),\qquad T_y=\mu(B_y)=\frac{2y}{b_*^2-y^2}.
+\]
+Choose $1\le w\le b_*/3$ and $0<v<w$. Add one layer on $B_w$ and one more layer on $B_v$, both on
+the main mark above $j=1$, and set $S=T_w+T_v$. We average the two placements $U^N=a/c$ and
+$U^N=-a/b$, measuring $b$ and $c$, respectively.
+
+\subsection{Slopes and the correction for bad primes}
+Define
+\begin{align*}
+ \alpha_j&=j/N,\quad \eta_j=1-2\alpha_j,\quad
+ M_j=\frac1j-\frac1{N-j}+\frac{\eta_j}{N}\frac{L}{L+1},
+ \qquad M_*=\sum_j M_j+S,\\
+ d_*&=\frac{S}{N}+\sum_j\left[
+ \alpha_j\left(\frac1j-\frac1{N-j}\right)
+ +\frac{\eta_j}{N}\log\frac{L+1-\alpha_j}{1-\alpha_j}\right],\\
+ B(y)&=\frac1N\left[(b_*-y-1)T_y+
+             \log\frac{b_*^2}{b_*^2-y^2}\right],\\
+ \Delta&=B(w)+B(v)-
+ \frac{\sum_j(1/2-\alpha_j)^2}{N(L+1)},\qquad
+ A_*=d_*+B(w)+B(v),
+\end{align*}
+where sums indexed by $j$ range over $J_N$. Indeed, for $i\ge1$ the measure of the $i$th band at
+$j$ is at most $\eta_j/(Ni(i+1))$ and its contribution to $d$ is $\eta_j/(N(i+1-\alpha_j))$; the
+first bound telescopes and the second is summed by the integral test. The calculation of
+Lemma~\ref{lem:sum} gives the two extra terms $B(y)$ by splitting at $b_*$, and bounds the omitted
+tails by the displayed error. Thus the mass is at most $M_*$, the height coefficient is at most
+$d_*$, and $A-d\ge\Delta$ with $A\le A_*$ for the new profiles.
+
+Write $m$ for the measured valuation. For $p\mid N$ we may take $t=m-\ell_p$ whenever $m>\ell_p$,
+using zero weight otherwise. For odd $p$ the $p$-adic logarithm and exponential already work at
+depth $1$. At $p=2$ and $m=\ell_2+1$, first extract a $2^{\ell_2-1}$th root of the measured ratio
+near $1$; it has depth $2$. A square root of an element $z$ of depth $2$ exists over an unramified
+extension, since $(1-\sqrt z)/2$ satisfies an integral quadratic equation with odd derivative. This
+square root has depth $1$, and taking an odd root near $1$ preserves that depth. Hence the
+integral-unit argument of Section~\ref{sec:local} applies in this case as well. By coprimality of
+$b$ and $c$, the two placements together lose at most $\log N$ in measured depth, while
+$\log b+\log c\ge 2H-\log 2$. The stability test for either placement is
+\[
+ (1-2/N)H>3\log2+\log N+ N M_*/(2g).
+\]
+
+At positive weight the main mark has affine coordinate $p^t$ times a unit in an unramified
+extension of the local base field, so its first two coefficient bounds are $t-1$ and $t-2$ by
+expanding $p=\langle p\rangle+\xi$, where $\xi$ is an integral multiple of the local parameter.
+The three-layer test \cite[Lemma~4.1 and Proposition~4.2]{J} gives
+$I_3\ge\min(3q_*,q_*+t-2)$ with $q_*=\min(zt/N,t-zt/N)$; this local elimination uses only the
+parameter and the bracket-division property, so the proof carries over unchanged to the present
+coefficient field. Thus the loss relative to $3q_*$ is bounded by $(2-2t|z-b_*|/N)_+$, which is at
+most $(1-2|z-b_*|/N)+1$. On $B_w$ the mean of $|z-b_*|$ is at least $w/2\ge1/2$.
+
+For zero weight with $v_p(V)=k/N>0$ in the integral chart, the second coefficient has lower bound
+$k/N-2-2\ell_p-\one_{p=2}$. Indeed, to second order in $\xi$, the relative coefficients of $V^N$
+have bounds $-1$ and $-2$. In extracting the $N$th root, the linear coefficient loses $\ell_p$, and
+the quadratic terms incur losses of at most $2+2\ell_p+\one_{p=2}$, including the variation of
+$1/N$ in the linear term, which costs at most $1+\ell_p$ before multiplication by the first
+relative coefficient. Substituting $\xi$ as an integral multiple of the local parameter preserves
+the bounds, since the second bound is weaker. For $k=0$ the relative coefficients of $V^N$ are
+integral; at a ramified prime the resulting lower bounds are $-\ell_p$ and
+$-2\ell_p-\one_{p=2}$ (using $\ell_p\ge1$), while at an unramified prime away from $N$ the unit
+root itself has integral jets. These agree with the estimates obtained from the wild-root expansion
+of \cite[Lemma~4.5]{J} using only a nonnegative lower bound for its parameter correction. By
+\cite[Lemma~4.1]{J}, the isolated zero-weight three-layer total is at least $\min(0,2d_1,d_2)$ for
+linear and quadratic bounds $d_1,d_2$. Combining this with the two-layer estimate, the total loss
+on the center bands in either placement is at most
+\[
+ W\log R+S\log N+T_v\log 2,\qquad
+ W=(1-1/N)T_w+T_v .
+\]
+
+\subsection{Primitive coefficients and height}
+We may divide all coefficients at index $i$ by the part of $i!$ coprime to $N$. Indeed, for
+$p\nmid N$ a block of $r$ consecutive factors in either arithmetic progression contains at least
+$\lfloor r/p^s\rfloor$ multiples of each $p^s$, and the binomial factor in $A_{j,i,k}$ accounts
+for the remainder of $v_p(i!)$. By the binomial convolution identity,
+\[
+ \frac1{i! N^i}\sum_{k=0}^i A_{j,i,k}
+ =\sum_{k=0}^i\binom{i-\alpha_j}{k}\binom{i+\alpha_j}{i-k}
+ =\binom{2i}{i}.
+\]
+Write $P_N=\sum_{p\mid N}\log p/(p-1)$. The sum of coefficients after the indicated division is at
+most $(4N\exp(P_N))^i$. Hence we may take as an upper bound on the archimedean part of the heights
+\begin{equation}\label{eq:minorheight}
+ C_\infty'=\frac{M_*\log2}{2}
+ +\frac{\sum_j\eta_j}{N}\log(L+1)
+ \min\!\left(\log(2N)+\tfrac12\log(L+1),\ \log(4N)+P_N\right),
+\end{equation}
+where the first option follows by integrating the decreasing function $\log(2Nx)/x$ from $1$ to
+$L+1$ and applying Lemma~\ref{lem:poly}.
+
+\subsection{A uniform prime bonus}\label{sec:newbonus}
+For any prime $p\nmid N$, choose integers $i_0,j$ such that $p=Ni_0\pm j$ with $j\in J_N$. Set
+\[
+ i_1=\min\bigl(L,(p-3)/2\bigr)
+\]
+and discard $p$ if $i_1<i_0$. Every high frequency $z\in I_{j,i}$ with $i_0\le i\le i_1$ satisfies
+$p\le z\le N(p-1)/2$ and $z/p\in[1,N-1)$. The slot at $z$ over $\sigma_j$ lies on the component of
+the first embedding at $z/p$ and has order $1$ (if $j=1$, then $i_0\ge1$).
+
+Let $\epsilon\in\{\pm1\}$ be the sign for which $p\equiv\epsilon j\pmod N$. The polynomials of this
+slot satisfy
+\begin{equation}\label{eq:primecong}
+ Z^j P_{j,i}(Z^N)\equiv Z^{\epsilon p}Q^*_{j,i}(Z^N)\pmod p .
+\end{equation}
+To see this, consider the nodes in Lemma~\ref{lem:poly} modulo $p$. Nodes within either progression
+remain distinct. A collision between progressions occurs for a pair whose difference is
+$\epsilon p$, since $i_0\le i$. All other collisions have the same signed difference, because
+$2i<p$ and the index difference is determined modulo $p$. The number of distinct residues is at
+most $2i+1$. The first $2i+1$ vanishing Taylor coefficients give a Vandermonde system in the sums
+of signed coefficients on these residues; it is nonsingular on the distinct residues using as many
+equations as residues. Thus the sums vanish modulo $p$, proving \eqref{eq:primecong}. The
+preceding division by the part of $i!$ coprime to $N$ divides by a unit at such $p$, since $i<p$.
+
+Modulo $p$, the integral high row is consequently a scalar multiple of the coordinatewise $p$th
+power of the main row at $z/p$. When $\epsilon=-1$ the two split coordinates are exchanged by
+Frobenius, and the apparent negative exponent cancels by \eqref{eq:primecong}; for nonintegral $U$
+we work with the reciprocal row in both places. At zero weight, the low first kernel gives a gain
+of at least $1$ at the high integral row. At positive weight $t=m$, the non-flag contact is at
+least $e_i m+1$, since $p>e_i$ and the Taylor coefficient of order $e_i$ vanishes modulo $p$ by
+\eqref{eq:primecong}, while the low kernel gives at least $\min(1,pm-2zm/N)=1$ on the first input
+at the high slot. This yields the same bonus of $1$ at positive weight by the integral-row argument
+of \cite[Lemma~5.3]{J}. We process slots in increasing frequency order; at a given prime only one
+low slot is used per high slot.
+
+In the computation we take these bonuses only for $p\le500\,000$. The amount $\mathcal B_*$ used is
+a lower bound on $\sum_p(\log p)\sum_{i=i_0}^{i_1}\mu(I_{j,i})$ over eligible primes, using the
+exact first measure and, for the remaining indices, the telescoping bound
+\[
+ \mu(I_{j,i})\ge
+ \frac{\eta_j}{N(i+1/2)(i+3/2)} .
+\]
+
+\subsection{A sharper energy bound}
+Set $\kappa_0=2.415$, a lower bound on $\gamma+\log(2\pi)$ as in \cite[\S3]{J}. As above take
+$f(x)=x\log x$ with $f(0)=0$. In reciprocal coordinates define
+\[
+ D(l,h)=f(h)-f(l)-f(h-l),\qquad
+ J(l,h;s)=f(h)-f(l)-f(h-s)+f(l-s).
+\]
+At embedding $j$, partition the main band in reciprocal coordinates into intervals $I=[l,h]$ of
+constant order $r_I$, listed in increasing reciprocal order, and set $t_j=1/(N+j)$. Summing the
+expression
+\begin{align*}
+ &\frac12\sum_I r_I^2\bigl(D(l,h)-\kappa_0(h-l)\bigr)
+      +\frac12\sum_I r_I J(l,h;t_j)\\
+ &\quad-\frac12\sum_{I'=[l',h']<I=[l,h]}
+       r_I r_{I'}\bigl(J(l,h;h')-J(l,h;l')\bigr)
+ +\frac{\eta_j}{N}\left(1-\frac{\kappa_0}{2}
+                         +\frac75-\log\eta_j\right)
+\end{align*}
+over all $j\in J_N$ yields an upper bound $C'$ on the direct energy. Indeed, the main intervals
+carry identical marks, giving the minus sign for their mutual interactions, while all auxiliary
+intervals lie in $[0,t_j]$, yielding the second term by integration. For the last term, charge each
+auxiliary interval its diagonal and its interactions with all auxiliary intervals to its left: on
+$[l,h]$ their combined upper bound is $D(l,h)-\kappa_0(h-l)/2$, since $J(l,h;l)=D(l,h)$. Moreover,
+$D(l,h)\le(h-l)(1+\log(h/(h-l)))$ and $h/(h-l)\le(i+1)/\eta_j$. Extending this positive majorant to
+all $i\ge1$ using the measure bound above and the estimate
+\[
+ \sum_{i\ge1}\frac{\log(i+1)}{i(i+1)}
+ \le\log2+\sum_{i\ge2}\frac1{i^2}<\frac75
+\]
+proves the claim by summation by parts.
+
+For the reflected energy, expanding into the order-one support and the two extra layers gives the
+upper bound
+\[
+ D'=\frac{\log2}{2}\sum_{j\in J_N}\frac1j
+ +\frac S2\log(1+b_*+w)+\frac{S^2(b_*+w)}8,
+\]
+since the underlying order-one support lies in $[0,1/j]$ and every point on an extra layer has
+reciprocal coordinate at least $1/(b_*+w)$.
+
+The normalized logarithmic discriminant $D_F$ is at most $\log N-P_N$. For completeness, in the
+norm computation for $\Phi_N'(\zeta)$ write
+$\Phi_N(X)=\prod_{d\mid N}(X^{N/d}-1)^{\mu_{\rm M}(d)}$ with the M\"obius function $\mu_{\rm M}$.
+At $\zeta$, the nontrivial factors whose norms differ from $1$ and whose M\"obius exponent is
+nonzero occur at primes $d=p\mid N$, with exponent $-1$ and normalized logarithmic norm
+$\log p/(p-1)$; the asserted bound follows by the tower formula. At equal frequencies we bound
+twice a product of orders by the sum of their squares. Together with the contribution of the
+different in \cite[(10.7)]{H}, the equal-frequency cost is at most
+\[
+ C_{\rm eq}=\tfrac12(\log N-P_N)(M_*+2T_w+4T_v).
+\]
+
+\subsection{The unequal frequencies}
+Let $C_{\rm sh}$ denote an upper bound on the unequal-frequency pair sum before the overall
+division by $2$. For $q=p^a$ ($a\ge1$), the order-one component at the high frequency costs at most
+$M_*/q$ before multiplication by $\log p$. If the high slot lies on an extra layer, then
+$q\le b_*+w$ and the low order is at most $1$, since $(b_*+w)/2\le b_*-w$. Thus we can use
+\begin{equation}\label{eq:crudeq}
+ C_{\rm sh}=M_*(\log Z_*+1)+2S(b_*+w)\log2 .
+\end{equation}
+In fact $\psi(x)=\sum_{p^a\le x}\log p\le 2x\log 2$: for integers $t\ge2$, the difference
+$\psi(t)-\psi(\lceil t/2\rceil)$ is bounded by $\log\binom{t}{\lfloor t/2\rfloor}\le(t-1)\log2$, so
+induction gives the claim. The identity for $\log(Z_*!)$ then yields
+\[
+ \sum_{q\le Z_*}\frac{\log p}{q}
+ \le\frac{\log(Z_* !)+\psi(Z_*)}{Z_*}\le\log Z_*+1,
+\]
+using $\log(t!)\le t\log t-t+1+\log t$ and $Z_*\ge24$.
+
+For $Z_*\le500\,000$ the script sums individual upper bounds over all $q\le Z_*$. If $p\mid N$ we
+use $M_*/q+S\one_{q\le b_*+w}$. For $p\nmid N$, a lower slot at $j$ is paired with the unique
+higher embedding $j'\in J_N$ determined by $qj=Ni\pm j'$. If $j'=1$ then $qj\ge N-1$, so a high
+extra layer cannot occur. Accounting for the extra layers at low frequency by $S/q$ in total, for
+each $j$ the remaining upper bound is
+\[
+ \min\left\{\frac{M_j}{q},\
+ \begin{cases}
+ M_{j'}&i=0,\\[1mm]
+ \dfrac{\eta_{j'}}{N}\left(\dfrac1i-\dfrac1{L+1}\right)
+      &1\le i\le L,\\[2mm]
+ 0&i>L .
+ \end{cases}\right\}.
+\]
+Indeed, the lower order-one support starts at $j$, while the part of the higher order-one support
+above $qj$ starts no earlier than index $i$, since the interval of index $i-1$ ends at $Ni-j'$.
+This proves the second bound by telescoping, and the first follows by changing variables to the
+lower slot. Multiplying the sum for a given $q$ by $\log p$ and summing over $q\le Z_*$ gives the
+sharper $C_{\rm sh}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+The preceding accounting yields the necessary condition, under the contrary hypothesis
+$H\ge K\log R$,
+\begin{align*}
+ (\Delta-W/K)H
+ &\le C_\infty'+\tfrac12(C'+D'+C_{\rm sh})+C_{\rm eq}
+       -\mathcal B_*\\
+ &\quad+A_*\tfrac12(\log N+\log2)+S\log N+T_v\log2 .
+\end{align*}
+The script \prg{finite.py} checks the strict reverse inequality at each threshold of
+Table~\ref{tab:short}, together with a positive slope $\Delta-W/K>0$ and stability. It uses exact
+fractions except for explicitly directed integer rounding. In particular, logarithms are bracketed
+using the first $20$ odd powers of $(x-1)/(x+1)$ for $1\le x\le2$. At scale $10^{16}$,
+multiplication by the square contracts errors by at least a factor of $9$, so each power loses less
+than $9/8$ units and the series tail costs less than $1$ unit; allowing $100$ units for the reduced
+logarithm covers these losses and termwise flooring, and the extra scale factors for powers of $2$
+are included in the enclosure. All upper measures in the prime sums are rounded up, and every bonus
+is rounded down. As an independent cross-check, \prg{audit.py} verifies exact interval overlaps and
+$40{,}984$ instances of the Laurent congruence \eqref{eq:primecong} across five smaller profiles.
+\end{proof}
+
+\section*{Code Availability and AI Disclosure}
+All verification scripts and complete run logs are publicly available in the GitHub repository
+\mbox{\url{https://github.com/fbhou/abc-near-quadratic}}. Specifically, \prg{check.py} verifies the
+scalar inequalities of Section~\ref{sec:cost}, checks Lemma~\ref{lem:poly} on $280$ sample
+parameter triples, and computes Table~\ref{tab:uniform}; \prg{finite.py} certifies all $11$
+parameter rows of Theorem~\ref{thm:short} (Table~\ref{tab:short}); and \prg{audit.py} performs
+independent interval-overlap and Laurent-congruence checks on five smaller profiles. Commands and
+verbatim outputs are recorded in Appendix~\ref{app:repro}.
+
+The mathematical derivations, verification scripts, computations, and initial research notes
+underlying this paper were carried out with GPT-6.3 Astra. The English manuscript was prepared and
+edited for submission with Antigravity (Gemini 4 Neon). The author selected the problem, guided the
+presentation, and takes responsibility for the submission, but has not personally checked the
+mathematical arguments or computations line by line. Independent review of the analytical arguments
+listed in Remark~\ref{rem:scope} is invited.
+
+\begin{thebibliography}{99}
+
+\bibitem[A]{A}
+OpenAI, \emph{The $abc$ conjecture}, preprint, December 11, 2026,
+\url{https://github.com/openai/math/tree/main/preprints/The-abc-conjecture-December-11-2026}.
+
+\bibitem[H]{H}
+OpenAI, \emph{Absolute spectral height inequalities on the projective line}, preprint, December 14,
+2026,
+\url{https://github.com/openai/math/blob/main/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}.
+
+\bibitem[J]{J}
+Q.~Ju, \emph{The inequality $c<\rad(abc)^3$ for all $abc$-triples}, Hexagon preprint
+hexagon:2612.03879v1, December 18, 2026,
+\url{https://hexagonmath.org/2612.03879v1}.
+
+\bibitem[Ma]{Ma}
+D.~W.~Masser, \emph{Open problems}, in: Proceedings of the Symposium on Analytic Number Theory
+(W.~W.~L.~Chen, ed.), Imperial College, London, 1985.
+
+\bibitem[Oe]{Oe}
+J.~Oesterl\'e, \emph{Nouvelles approches du ``th\'eor\`eme'' de Fermat}, S\'eminaire Bourbaki,
+Exp.~694, Ast\'erisque \textbf{161--162} (1988), 165--186.
+
+\bibitem[ST]{ST}
+C.~L.~Stewart and R.~Tijdeman, \emph{On the Oesterl\'e--Masser conjecture}, Monatsh. Math.
+\textbf{102} (1986), 251--257.
+
+\bibitem[SY1]{SY1}
+C.~L.~Stewart and K.~Yu, \emph{On the $abc$ conjecture}, Math. Ann. \textbf{291} (1991), 225--230.
+
+\bibitem[SY2]{SY2}
+C.~L.~Stewart and K.~Yu, \emph{On the $abc$ conjecture, II}, Duke Math. J. \textbf{108} (2001),
+169--181.
+
+\end{thebibliography}
+
+\appendix
+
+\section{Reproducing the computations}\label{app:repro}
+
+The verification scripts require Python~3.9 or later with only the standard library (no third-party
+packages and no network access). In the repository directory, run
+\begin{verbatim}
+python check.py
+python finite.py
+python audit.py
+\end{verbatim}
+All three scripts complete in under $20$ seconds on a desktop CPU and exit with code~$0$. All
+printed inequalities use exact rational or directed integer rounding. The verbatim outputs are:
+
+\medskip\noindent\emph{Output of \prg{check.py}:}
+{\footnotesize
+\begin{verbatim}
+Scalar checks passed. Polynomial spot checks: 280
+K 2.5 N 24 sufficient log2(c) >= 500086
+K 2.25 N 36 sufficient log2(c) >= 3061323
+K 2.1 N 72 sufficient log2(c) >= 49999580
+K 2.05 N 132 sufficient log2(c) >= 476880736
+K 2.01 N 636 sufficient log2(c) >= 96738885800
+K 2.001 N 6384 sufficient log2(c) >= 174651670639040
+\end{verbatim}}
+
+\medskip\noindent\emph{Output of \prg{finite.py}:}
+{\fontsize{7.3pt}{8.8pt}\selectfont
+\begin{verbatim}
+N 30 L 30 widths 14/5 23/10 K 13/5 cutoff 3303 slack*10^12 >= 1793144270 constant*10^6 <= 4105121
+N 30 L 48 widths 12/5 2 K 5/2 cutoff 4900 slack*10^12 >= 1250729212 constant*10^6 <= 4247397
+N 30 L 80 widths 19/10 3/2 K 12/5 cutoff 8369 slack*10^12 >= 755669311 constant*10^6 <= 4383555
+N 30 L 200 widths 7/5 1 K 23/10 cutoff 18061 slack*10^12 >= 371948208 constant*10^6 <= 4656261
+N 30 L 300 widths 11/10 7/10 K 9/4 cutoff 31826 slack*10^12 >= 214674007 constant*10^6 <= 4735718
+N 42 L 750 widths 7/5 9/10 K 11/5 cutoff 67830 slack*10^12 >= 130094328 constant*10^6 <= 6116490
+N 60 L 1500 widths 8/5 11/10 K 43/20 cutoff 163903 slack*10^12 >= 59846028 constant*10^6 <= 6799030
+N 90 L 5000 widths 8/5 11/10 K 21/10 cutoff 608396 slack*10^12 >= 19343940 constant*10^6 <= 8157482
+N 210 L 40000 widths 2 8/5 K 41/20 cutoff 9703739 slack*10^12 >= 2623830 constant*10^6 <= 17648193
+N 420 L 640000 widths 8/5 11/10 K 101/50 cutoff 198980713 slack*10^12 >= 181712 constant*10^6 <= 25062366
+N 840 L 5000000 widths 8/5 11/10 K 201/100 cutoff 2015921232 slack*10^12 >= 23102 constant*10^6 <= 32281818
+\end{verbatim}}
+
+\medskip\noindent\emph{Output of \prg{audit.py}:}
+{\fontsize{7.3pt}{8.8pt}\selectfont
+\begin{verbatim}
+N 30 L 30 aligned embedding/shift pairs 800 polynomial congruences 2364 contact and bonus enclosures passed.
+N 30 L 48 aligned embedding/shift pairs 1112 polynomial congruences 5504 contact and bonus enclosures passed.
+N 42 L 48 aligned embedding/shift pairs 2172 polynomial congruences 7548 contact and bonus enclosures passed.
+N 60 L 48 aligned embedding/shift pairs 3920 polynomial congruences 10462 contact and bonus enclosures passed.
+N 90 L 48 aligned embedding/shift pairs 8280 polynomial congruences 15106 contact and bonus enclosures passed.
+\end{verbatim}}
+
+\end{document}

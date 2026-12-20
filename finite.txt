@@ -1,0 +1,11 @@
+N 30 L 30 widths 14/5 23/10 K 13/5 cutoff 3303 slack*10^12 >= 1793144270 constant*10^6 <= 4105121
+N 30 L 48 widths 12/5 2 K 5/2 cutoff 4900 slack*10^12 >= 1250729212 constant*10^6 <= 4247397
+N 30 L 80 widths 19/10 3/2 K 12/5 cutoff 8369 slack*10^12 >= 755669311 constant*10^6 <= 4383555
+N 30 L 200 widths 7/5 1 K 23/10 cutoff 18061 slack*10^12 >= 371948208 constant*10^6 <= 4656261
+N 30 L 300 widths 11/10 7/10 K 9/4 cutoff 31826 slack*10^12 >= 214674007 constant*10^6 <= 4735718
+N 42 L 750 widths 7/5 9/10 K 11/5 cutoff 67830 slack*10^12 >= 130094328 constant*10^6 <= 6116490
+N 60 L 1500 widths 8/5 11/10 K 43/20 cutoff 163903 slack*10^12 >= 59846028 constant*10^6 <= 6799030
+N 90 L 5000 widths 8/5 11/10 K 21/10 cutoff 608396 slack*10^12 >= 19343940 constant*10^6 <= 8157482
+N 210 L 40000 widths 2 8/5 K 41/20 cutoff 9703739 slack*10^12 >= 2623830 constant*10^6 <= 17648193
+N 420 L 640000 widths 8/5 11/10 K 101/50 cutoff 198980713 slack*10^12 >= 181712 constant*10^6 <= 25062366
+N 840 L 5000000 widths 8/5 11/10 K 201/100 cutoff 2015921232 slack*10^12 >= 23102 constant*10^6 <= 32281818
