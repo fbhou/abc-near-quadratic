@@ -53,4 +53,4 @@ line by line. Independent review is welcome — please open an issue.
 
 ## License
 
-MIT, see `LICENSE`.
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
